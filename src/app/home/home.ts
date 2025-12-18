@@ -5,9 +5,10 @@ import { CartService } from '../service/cart-service';
 import { ProductService } from '../service/product-service';
 import { Footer } from '../footer/footer';
 
+
 @Component({
   selector: 'app-home',
-  imports: [ProductList, Slider, Footer],
+  imports: [ProductList, Slider,Footer,],
   templateUrl: './home.html',
   styleUrls: ['./home.css']
 })

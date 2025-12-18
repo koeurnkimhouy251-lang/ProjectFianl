@@ -11,7 +11,7 @@ declare var Swal: any;
   selector: 'app-cart',
   imports: [RouterLink, CurrencyPipe, FormsModule, NgFor, NgIf],
   templateUrl: './cart.html',
-  styleUrl: './cart.css',
+  styleUrls: ['./cart.css'],
   animations: [
     trigger('fadeInOut', [
       state(

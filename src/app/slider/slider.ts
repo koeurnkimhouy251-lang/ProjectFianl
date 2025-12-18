@@ -9,10 +9,10 @@ import { Component } from '@angular/core';
 })
 export class Slider {
   images: string[] = [
-    'care.webp',
-    'care.avif',
-    'vasalin.png',
-    'veavea.webp',
+    'image1.avif',
+    'image2.avif',
+    'image3.avif',
+    'image4.avif',
 
 
   ];

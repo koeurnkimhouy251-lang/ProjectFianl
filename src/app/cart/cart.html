@@ -1,76 +1,131 @@
-<div class="cart-container">
-  <div class="cart-items">
-    @for(item of cartService.GetCartItems(); track item.id){
-      <div class="cart-item">  
-          <img [src]="item.image" alt="Product">
-          <div class="item-details">
-            <h4>{{item.title}}</h4>
-            <p>{{item.description}}</p>
-            <p>${{item.price | currency}} </p>
-          </div>
-          <div class="item-quantity">
-            <button (click)="cartService.decreaseQuantity(item)">-</button>
-            <span>{{item.qty}}</span>
-            <button (click)="cartService.increaseQuantity(item)">+</button>
-          </div>
-          <div class="item-total">${{item.price * item.qty}}</div>
-          <div class="item-actions">
-            <button class="remove-btn" (click)="cartService.removeItem(item)">✖</button>
-            <input type="checkbox" class="item-checkbox" [checked]="item.is_selected " 
-                   (change)="cartService.selectItem(item)">
-          </div>
+<section class="cart-page">
+  <header class="cart-hero">
+    <div>
+      <p class="eyebrow">Review your picks</p>
+      <h1>Shopping Cart</h1>
+      <p class="subtext">Adjust quantities, select what to checkout, and keep shopping.</p>
+    </div>
+    <div class="pill">{{ cartService.GetCartItems().length }} items</div>
+  </header>
+
+  @if (cartService.GetCartItems().length === 0) {
+    <div class="empty-cart">
+      <div class="empty-illustration">🛒</div>
+      <h2>Your cart is empty</h2>
+      <p>Add products to see them here.</p>
+      <a routerLink="/" class="ghost-link">Continue shopping</a>
+    </div>
+  } @else {
+    <div class="cart-layout">
+      <div class="cart-list">
+        @for (item of cartService.GetCartItems(); track item.id) {
+          <article class="cart-card">
+            <label class="select-box">
+              <input
+                type="checkbox"
+                [checked]="item.is_selected"
+                (change)="cartService.selectItem(item)"
+              />
+              <span class="fake-box"></span>
+            </label>
+
+            <img [src]="item.image" [alt]="item.title" class="cart-thumb" />
+
+            <div class="cart-info">
+              <div class="title-row">
+                <div>
+                  <h4>{{ item.title }}</h4>
+                  <p class="category">{{ item.category }}</p>
+                </div>
+                <button class="icon-btn" (click)="cartService.removeItem(item)">✕</button>
+              </div>
+              <p class="description">
+                {{ item.description }}
+              </p>
+              <div class="meta-row">
+                <div class="price-block">
+                  <span class="price">{{ item.price | currency }}</span>
+                  <small class="muted">x {{ item.qty }}</small>
+                </div>
+                <div class="qty-stepper">
+                  <button (click)="cartService.decreaseQuantity(item)">−</button>
+                  <span>{{ item.qty }}</span>
+                  <button (click)="cartService.increaseQuantity(item)">+</button>
+                </div>
+                <div class="line-total">{{ item.price * item.qty | currency }}</div>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+
+      <aside class="summary-card">
+        <h3>Order Summary</h3>
+        <div class="summary-row">
+          <span>Selected subtotal</span>
+          <span class="strong">{{ cartService.getCartTotal() | currency }}</span>
         </div>
-    }
-    @if(cartService.GetCartItems().length === 0){
-      <div class="empty-cart">
-        <h2>Your cart is empty</h2>
-        <a routerLink="/">👉Continue Shopping</a>
-      </div>
-    }
-    @if(cartService.GetCartItems().length > 0){
-      <div class="cart-summary">
-        <h3>Total: <span>{{cartService.getCartTotal() | currency}} </span></h3>
-        <button class="checkout-btn" (click)="openPayment()">Checkout </button>
-      </div>
-    }
-<!-- Popup overlay -->
+        <div class="summary-row">
+          <span>Shipping</span>
+          <span class="muted">Calculated at checkout</span>
+        </div>
+        <div class="summary-row total-row">
+          <span>Estimated total</span>
+          <span class="strong accent">{{ cartService.getCartTotal() | currency }}</span>
+        </div>
+        <button class="checkout-btn" (click)="openPayment()">Proceed to checkout</button>
+        <a routerLink="/" class="ghost-link">Continue shopping</a>
+      </aside>
+    </div>
+  }
+</section>
+
+<!-- Payment popup -->
 <div class="payment-popup" [class.show]="showPaymentPopup">
   <div class="popup-content">
-    <h2>Selected Products</h2>
-    @for(item of cartService.GetCartItems(); track item.id){
-      @if(item.is_selected && item.qty > 0){
-        <div class="product-row">
-          <img [src]="item.image" alt="{{ item.name }}" class="product-image" />
-          <span>{{ item.title }}</span>
-            <span>{{ item.price | currency }}</span>
-          </div>
-          <div class="product-quantity">
-            <span>Quantity: {{ item.qty }}</span>
-            <span>Total: {{ item.price * item.qty | currency }}</span>
-          </div>  
-        } 
-      }
-      <h3>
-        Total:
-        <span>
-          {{getSelectedTotal() | currency}}
-        </span>
-      </h3>
-    
-      <form #paymentForm="ngForm" (ngSubmit)="submitPayment(paymentForm)">
-        <label>
-          Card Number:
-          <input type="text" name="cardNumber" ngModel required pattern="[0-9]{16}">
-        </label>
-        <label>
-          CVV:
-          <input type="password" name="cvv" ngModel required pattern="[0-9]{3}">
-        </label>
-        <div class="form-actions">
-          <button type="submit" [disabled]="paymentForm.invalid">Pay Now</button>
-          <button type="button" (click)="closePayment()">Cancel</button>
-        </div>
-      </form>
+    <div class="popup-header">
+      <div>
+        <p class="eyebrow">Secure checkout</p>
+        <h2>Confirm & Pay</h2>
+      </div>
+      <button class="icon-btn" (click)="closePayment()">✕</button>
     </div>
+
+    <div class="selected-list">
+      @for (item of cartService.GetCartItems(); track item.id) {
+        @if (item.is_selected && item.qty > 0) {
+          <div class="product-row">
+            <img [src]="item.image" [alt]="item.title" class="product-image" />
+            <div class="product-meta">
+              <span class="name">{{ item.title }}</span>
+              <small class="muted">Qty {{ item.qty }}</small>
+            </div>
+            <span class="priceProduct">{{ item.price | currency }}</span>
+            <span class="line">{{ item.price * item.qty | currency }}</span>
+          </div>
+        }
+      }
+    </div>
+
+    <div class="total">
+      <span>Total</span>
+      <strong>{{ getSelectedTotal() | currency }}</strong>
+    </div>
+
+    <form #paymentForm="ngForm" (ngSubmit)="submitPayment(paymentForm)" class="pay-form">
+      <label>
+        Card Number
+        <input type="text" name="cardNumber" ngModel required pattern="[0-9]{16}" placeholder="1234 5678 9012 3456">
+      </label>
+      <label>
+        CVV
+        <input type="password" name="cvv" ngModel required pattern="[0-9]{3}" placeholder="123">
+      </label>
+      <div class="form-actions">
+        <button type="submit" [disabled]="paymentForm.invalid">Pay now</button>
+        <button type="button" (click)="closePayment()">Cancel</button>
+      </div>
+    </form>
   </div>
+</div>
 

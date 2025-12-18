@@ -1,13 +1,11 @@
 import { Injectable } from '@angular/core';
 declare var Swal: any;
-
-
-
 @Injectable({
   providedIn: 'root'
 })
 export class CartService {
   private Cart_item: any[] = [];
+  
   constructor() {
     const cartItems = localStorage.getItem('cartItems');
     this.Cart_item = cartItems ? JSON.parse(cartItems) : [];
@@ -26,6 +24,7 @@ export class CartService {
   GetCartItems() {
     return this.Cart_item;
   }
+
   increaseQuantity(item: any) {
     let index = this.Cart_item.findIndex(cartItem => cartItem.id === item.id);
     if (index !== -1) {
@@ -64,7 +63,6 @@ export class CartService {
         });
       }
     });
-
   }
 
   getCartTotal() {
